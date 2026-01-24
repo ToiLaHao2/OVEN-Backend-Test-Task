@@ -161,6 +161,19 @@ This interface is intended strictly for **development and debugging** and is not
 
 ## 11. Design Decisions
 
+### Key Dependencies Added (Improved Version)
+
+To achieve the improvements above, the following key libraries were introduced in the `improved/` version:
+
+| Library | Purpose | Benefit |
+| :--- | :--- | :--- |
+| **Prisma** (`@prisma/client`) | ORM (Object-Relational Mapping). | Type-safe DB access, migrations (`sqlite`/`postgres`). |
+| **EJS** (`ejs`, `express-ejs-layouts`) | Template Engine. | Server-Side Rendering for the Admin Dashboard. |
+| **Zod** (`zod`) | Schema Validation. | Validates incoming webhook payloads and strictly types data. |
+| **Jest & Supertest** | Testing Framework. | Automated Unit and Integration testing for robustness. |
+| **Bcrypt** (`bcrypt`) | Cryptography. | Used for Admin User password hashing (if enabled). |
+| **Raw Body** (via `express.json`) | HMAC Verification. | Captures exact request buffer for reliable signature checking. |
+
 A detailed breakdown of issues found in the legacy implementation is available in [ANALYSIS.md](./ANALYSIS.md).
 
 Key improvements in the **improved** version include:
