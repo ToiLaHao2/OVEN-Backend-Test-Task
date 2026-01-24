@@ -1,0 +1,38 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h1>Webhook Sources</h1>
+    <a href="/sources/create" class="btn">New Source</a>
+</div>
+
+<div class="card">
+    <% if (sources.length === 0) { %>
+        <p style="text-align: center; color: #6b7280; margin: 2rem 0;">No sources configured.</p>
+        <div style="text-align: center;">
+            <a href="/sources/create" class="btn">Create your first source</a>
+        </div>
+    <% } else { %>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 1px solid #e5e7eb;">
+                    <th style="padding: 1rem;">Name</th>
+                    <th style="padding: 1rem;">ID</th>
+                    <th style="padding: 1rem;">Created</th>
+                    <th style="padding: 1rem;">Events</th>
+                    <th style="padding: 1rem;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% sources.forEach(source => { %>
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 1rem; font-weight: 500;"><%= source.name %></td>
+                    <td style="padding: 1rem; font-family: monospace; color: #6b7280;"><%= source.id %></td>
+                    <td style="padding: 1rem;"><%= new Date(source.createdAt).toLocaleDateString() %></td>
+                    <td style="padding: 1rem;"><%= source._count.events %></td>
+                    <td style="padding: 1rem;">
+                        <button class="btn" style="background: #dc2626; font-size: 0.8rem;" disabled title="Delete not implemented in Phase 4">Delete</button>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+</div>

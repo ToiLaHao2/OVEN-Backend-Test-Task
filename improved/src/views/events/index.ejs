@@ -1,0 +1,64 @@
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h1>Webhook Events</h1>
+    <form method="GET" style="display: flex; gap: 0.5rem; align-items: center;">
+        <select name="sourceId" onchange="this.form.submit()" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #d1d5db;">
+            <option value="">All Sources</option>
+            <% sources.forEach(s => { %>
+                <option value="<%= s.id %>" <%= currentFilter === s.id ? 'selected' : '' %>><%= s.name %></option>
+            <% }) %>
+        </select>
+    </form>
+</div>
+
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 1px solid #e5e7eb;">
+                <th style="padding: 1rem;">Received At</th>
+                <th style="padding: 1rem;">Source</th>
+                <th style="padding: 1rem;">Event Type</th>
+                <th style="padding: 1rem;">ID</th>
+                <th style="padding: 1rem;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% events.forEach(evt => { %>
+            <tr style="border-bottom: 1px solid #f3f4f6;">
+                <td style="padding: 1rem;"><%= new Date(evt.receivedAt).toLocaleString() %></td>
+                <td style="padding: 1rem;">
+                    <% if(evt.source) { %>
+                        <span style="background: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem;"><%= evt.source.name %></span>
+                    <% } else { %>
+                        <span style="color: #6b7280;">Unknown</span>
+                    <% } %>
+                </td>
+                <td style="padding: 1rem; font-weight: 500;"><%= evt.event %></td>
+                <td style="padding: 1rem; font-family: monospace; font-size: 0.9rem; color: #6b7280;"><%= evt.id.substring(0, 8) %>...</td>
+                <td style="padding: 1rem;">
+                    <a href="/events/<%= evt.id %>" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">View</a>
+                </td>
+            </tr>
+            <% }) %>
+            <% if (events.length === 0) { %>
+                <tr>
+                    <td colspan="5" style="padding: 2rem; text-align: center; color: #6b7280;">No events found.</td>
+                </tr>
+            <% } %>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <% if (pagination.totalPages > 1) { %>
+    <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 0.5rem;">
+        <% if (pagination.page > 1) { %>
+            <a href="?page=<%= pagination.page - 1 %><%= currentFilter ? '&sourceId=' + currentFilter : '' %>" class="btn" style="background: white; color: #374151; border: 1px solid #d1d5db;">Previous</a>
+        <% } %>
+        
+        <span style="padding: 0.5rem 1rem; color: #6b7280;">Page <%= pagination.page %> of <%= pagination.totalPages %></span>
+
+        <% if (pagination.page < pagination.totalPages) { %>
+            <a href="?page=<%= pagination.page + 1 %><%= currentFilter ? '&sourceId=' + currentFilter : '' %>" class="btn" style="background: white; color: #374151; border: 1px solid #d1d5db;">Next</a>
+        <% } %>
+    </div>
+    <% } %>
+</div>

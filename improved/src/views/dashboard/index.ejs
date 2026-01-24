@@ -1,0 +1,40 @@
+<h1>Dashboard</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+    <div class="card">
+        <h3>Sources</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin: 0.5rem 0;"><%= stats.sources %></p>
+        <a href="/sources" class="btn" style="background: #4b5563; font-size: 0.8rem;">Manage Sources</a>
+    </div>
+    <div class="card">
+        <h3>Total Events</h3>
+        <p style="font-size: 2rem; font-weight: bold; margin: 0.5rem 0;"><%= stats.events %></p>
+        <a href="/events" class="btn" style="background: #4b5563; font-size: 0.8rem;">View History</a>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Recent Activity</h3>
+    <% if (recentEvents.length === 0) { %>
+        <p style="color: #6b7280; font-style: italic;">No webhook events received yet.</p>
+    <% } else { %>
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 1px solid #e5e7eb;">
+                    <th style="padding: 0.5rem;">Time</th>
+                    <th style="padding: 0.5rem;">Source</th>
+                    <th style="padding: 0.5rem;">Event</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% recentEvents.forEach(evt => { %>
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 0.5rem;"><%= new Date(evt.receivedAt).toLocaleString() %></td>
+                    <td style="padding: 0.5rem;"><%= evt.source ? evt.source.name : 'Unknown' %></td>
+                    <td style="padding: 0.5rem;"><%= evt.event %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+</div>

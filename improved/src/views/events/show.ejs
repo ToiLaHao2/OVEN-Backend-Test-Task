@@ -1,0 +1,42 @@
+<div style="margin-bottom: 1rem;">
+    <a href="/events" style="color: #6b7280; text-decoration: none;">&larr; Back to Events</a>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e5e7eb; padding-bottom: 1rem; margin-bottom: 2rem;">
+        <div>
+            <h1 style="margin: 0; font-size: 1.5rem;">Event Detail</h1>
+            <p style="color: #6b7280; margin: 0.25rem 0 0 0;">ID: <span style="font-family: monospace;"><%= event.id %></span></p>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 0.9rem; color: #6b7280;"><%= new Date(event.receivedAt).toLocaleString() %></div>
+            <div style="font-weight: bold; margin-top: 0.25rem;"><%= event.event %></div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h3>Metadata</h3>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 0.5rem 0; color: #6b7280;">Source:</td>
+                    <td style="font-weight: 500;"><%= event.source ? event.source.name : 'Unknown' %></td>
+                </tr>
+                <tr>
+                    <td style="padding: 0.5rem 0; color: #6b7280;">Idempotency Key:</td>
+                    <td style="font-family: monospace;"><%= event.idempotencyKey || 'None' %></td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <h3>Payload</h3>
+        <pre style="background: #1f2937; color: #e5e7eb; padding: 1rem; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', monospace; font-size: 0.9rem;"><%= JSON.stringify(JSON.parse(event.payload), null, 2) %></pre>
+    </div>
+
+    <div style="margin-top: 2rem;">
+        <h3>Headers</h3>
+        <pre style="background: #f3f4f6; color: #4b5563; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.8rem;"><%= JSON.stringify(JSON.parse(event.headers), null, 2) %></pre>
+    </div>
+</div>

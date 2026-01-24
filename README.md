@@ -1,4 +1,3 @@
-
 # Webhook Receiver Service
 
 ## 1. Overview
@@ -16,8 +15,6 @@ The project contains two implementations:
 * **`original/`** : The legacy implementation provided in the assessment.
 * **`improved/`** : A refactored and enhanced version addressing identified issues.
 
----
-
 ## 2. Project Structure
 
 <pre class="overflow-visible! px-0!" data-start="1127" data-end="1360"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre!"><span><span>/
@@ -26,8 +23,6 @@ The project contains two implementations:
 ├─ ANALYSIS.md     </span><span># Codebase analysis and issue prioritization</span><span>
 └─ README.md       </span><span># Project documentation</span><span>
 </span></span></code></div></div></pre>
-
----
 
 ## 3. Tech Stack
 
@@ -38,8 +33,6 @@ The project contains two implementations:
 * Default: SQLite (zero-setup)
 * Optional: PostgreSQL / MySQL (via configuration)
 
----
-
 ## 4. Requirements
 
 * Node.js >= 18
@@ -48,8 +41,6 @@ The project contains two implementations:
 (Optional)
 
 * Docker (only if using an external database)
-
----
 
 ## 5. Quick Start (Recommended)
 
@@ -62,8 +53,6 @@ npm run dev
 
 By default, the service uses a local **SQLite** database and does not require any external dependencies. This allows reviewers to run and evaluate the service immediately.
 
----
-
 ## 6. Running the Legacy Service
 
 To observe the behavior and limitations of the original implementation:
@@ -75,11 +64,9 @@ npm start
 
 The legacy service runs on port `3000` and uses in-memory storage.
 
----
-
 ## 7. API Endpoints
 
-### Receive a Webhook
+**Receive a Webhook**
 
 <pre class="overflow-visible! px-0!" data-start="2303" data-end="2329"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>POST /webhooks
 </span></code></div></div></pre>
@@ -91,17 +78,15 @@ Example:
   -d </span><span>'{"source":"test","event":"ping","payload":{"foo":"bar"}}'</span><span>
 </span></span></code></div></div></pre>
 
-### Retrieve All Webhooks
+**Retrieve All Webhooks**
 
 <pre class="overflow-visible! px-0!" data-start="2531" data-end="2556"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>GET /webhooks
 </span></code></div></div></pre>
 
-### Retrieve a Webhook by ID
+**Retrieve a Webhook by ID**
 
 <pre class="overflow-visible! px-0!" data-start="2588" data-end="2617"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>GET /webhooks/:id
 </span></code></div></div></pre>
-
----
 
 ## 8. Database Strategy
 
@@ -116,8 +101,6 @@ The improved implementation introduces a pluggable persistence layer:
 
 This approach balances **ease of evaluation** with  **production-ready design principles** .
 
----
-
 ## 9. Environment Variables
 
 The improved service supports configuration via environment variables:
@@ -129,8 +112,6 @@ The improved service supports configuration via environment variables:
 | `DB_URL`         | Database connection string                        | -          |
 | `WEBHOOK_SECRET` | Secret for webhook signature verification (HMAC)  | -          |
 
----
-
 ## 10. Development Helper Interface (Optional)
 
 For development and evaluation purposes, the improved service may include a **minimal server-rendered interface** to:
@@ -140,8 +121,6 @@ For development and evaluation purposes, the improved service may include a **mi
 * Inspect received webhook payloads
 
 This interface is intended strictly for **development and debugging** and is not part of the core business logic or production API surface.
-
----
 
 ## 11. Design Decisions
 
@@ -171,9 +150,14 @@ The improved implementation separates webhook metadata from runtime event data:
 
 This separation improves extensibility, querying, and long-term maintainability while keeping the storage model simple.
 
----
+## 12.Application Flow
 
-## 12. Testing
+- The application checks database availability on startup.
+- If the database is not initialized, a setup UI is available at `/setup`.
+- After initialization, a dashboard UI allows managing webhook sources and inspecting received events.
+- The UI is intended for local development and evaluation purposes only.
+
+## 13. Testing
 
 The improved architecture is designed to support:
 
@@ -182,26 +166,20 @@ The improved architecture is designed to support:
 
 (Test implementation can be added incrementally.)
 
----
-
-## 13. Assumptions & Scope
+## 14. Assumptions & Scope
 
 * The legacy implementation is provided “as-is” with intentional flaws.
 * The primary focus is on  **code-level and architectural improvements** .
 * Advanced infrastructure components (Kubernetes, managed queues) are considered out of scope unless required to address core scalability concerns.
 
----
-
-## 14. Future Improvements
+## 15. Future Improvements
 
 * Asynchronous webhook processing using background workers or message queues
 * Dead-letter handling for failed webhook events
 * Observability (structured logging, metrics, tracing)
 * Enhanced rate limiting and abuse protection
 
----
-
-## 15. Notes
+## 16. Notes
 
 * Please refer to `ANALYSIS.md` for issue categorization and prioritization.
 * The improved implementation prioritizes  **developer experience** ,  **correctness** , and  **production readiness** , while keeping the evaluation setup lightweight.

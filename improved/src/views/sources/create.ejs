@@ -1,0 +1,54 @@
+<h1>Register New Source</h1>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <% if (newSource) { %>
+        <div class="alert" style="background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem;">
+            <strong>Success!</strong> Source created successfully.
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <p>Please copy these details now. The secret will not be shown again.</p>
+            
+            <div class="form-group">
+                <label>Endpoint URL</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" value="http://<%= host %>/webhooks" readonly style="background: #f9fafb;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Source ID</label>
+                <input type="text" value="<%= newSource.id %>" readonly style="background: #f9fafb; font-family: monospace;">
+            </div>
+
+            <div class="form-group">
+                <label style="color: #b91c1c;">Webhook Secret (HMAC Key)</label>
+                <input type="text" value="<%= newSource.secret %>" readonly style="background: #fee2e2; font-family: monospace; border-color: #fecaca; font-weight: bold;">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <a href="/sources" class="btn" style="background: #4b5563;">Back to List</a>
+            <a href="/sources/create" class="btn">Create Another</a>
+        </div>
+
+    <% } else { %>
+
+        <% if (error) { %>
+            <div class="error"><%= error %></div>
+        <% } %>
+
+        <form action="/sources" method="POST">
+            <div class="form-group">
+                <label for="name">Source Name</label>
+                <input type="text" name="name" id="name" placeholder="e.g. Stripe Payment" required autofocus>
+                <div class="hint">A unique name to identify this webhook source.</div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+                <a href="/sources" style="color: #6b7280; text-decoration: none;">Cancel</a>
+                <button type="submit" class="btn">Generate Credentials</button>
+            </div>
+        </form>
+    <% } %>
+</div>

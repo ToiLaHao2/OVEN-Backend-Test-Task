@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model WebhookSource {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  secret    String
+  createdAt DateTime @default(now())
+  events    WebhookEvent[]
+}
+
+model WebhookEvent {
+  id             String   @id @default(uuid())
+  sourceId       String?
+  event          String
+  payload        String   // Stored as JSON string
+  headers        String   // Stored as JSON string
+  idempotencyKey String?
+  receivedAt     DateTime @default(now())
+  
+  source         WebhookSource? @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId])
+  @@index([idempotencyKey])
+}

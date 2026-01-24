@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup - Webhook Receiver</title>
+    <style>
+        body { font-family: -apple-system, system-ui, sans-serif; background: #f3f4f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h1 { margin-top: 0; color: #1f2937; }
+        .btn { width: 100%; background: #2563eb; color: white; padding: 0.75rem; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: 500; }
+        input, select { width: 100%; padding: 0.5rem; margin-bottom: 1rem; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+        label { display: block; margin-bottom: 0.5rem; color: #4b5563; font-size: 0.875rem; }
+        .alert { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.875rem; }
+        .alert-error { background: #fee2e2; color: #991b1b; }
+        .hint { font-size: 0.75rem; color: #6b7280; margin-top: -0.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Welcome</h1>
+        <p style="color: #6b7280; margin-bottom: 1.5rem;">Configure your database to get started.</p>
+
+        <% if (error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <form action="/setup" method="POST">
+            <div class="form-group">
+                <label for="dbType">Database Type</label>
+                <select name="dbType" id="dbType" onchange="updatePlaceholder()">
+                    <option value="sqlite">SQLite (Default)</option>
+                    <option value="postgres">PostgreSQL</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dbUrl">Connection String</label>
+                <input type="text" name="dbUrl" id="dbUrl" value="<%= currentUrl %>" required>
+                <div class="hint" id="dbHint">Default: file:./dev.db</div>
+            </div>
+
+            <button type="submit" class="btn">Initialize Database</button>
+        </form>
+    </div>
+
+    <script>
+        function updatePlaceholder() {
+            const type = document.getElementById('dbType').value;
+            const hint = document.getElementById('dbHint');
+            if (type === 'sqlite') {
+                hint.textContent = 'Default: file:./dev.db';
+            } else {
+                hint.textContent = 'Example: postgresql://user:pass@localhost:5432/db';
+            }
+        }
+    </script>
+</body>
+</html>
