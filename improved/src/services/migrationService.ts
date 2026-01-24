@@ -21,13 +21,13 @@ export class MigrationService {
             const projectRoot = path.resolve(__dirname, '../../');
             console.log(`Running migration in: ${projectRoot}`);
 
-            const { stdout, stderr } = await execAsync(command, {
+            const { stdout: standardOutput, stderr: standardError } = await execAsync(command, {
                 cwd: projectRoot,
                 env: { ...process.env } // Pass current env vars (including NEW DATABASE_URL)
             });
 
-            if (stdout) console.log('Migration stdout:', stdout);
-            if (stderr) console.error('Migration stderr:', stderr);
+            if (standardOutput) console.log('Migration stdout:', standardOutput);
+            if (standardError) console.error('Migration stderr:', standardError);
 
         } catch (error) {
             console.error('Migration failed:', error);

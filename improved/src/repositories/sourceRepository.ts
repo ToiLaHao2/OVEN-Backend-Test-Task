@@ -31,5 +31,9 @@ export const sourceRepository = {
         return prisma.webhookSource.findMany({
             select: { id: true, secret: true }
         });
+    },
+
+    async delete(id: string) {
+        return prisma.webhookSource.delete({ where: { id } });
     }
 };
