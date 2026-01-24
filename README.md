@@ -111,6 +111,7 @@ curl -X POST http://localhost:3000/webhooks \
   -H "Content-Type: application/json" \
   -H "X-Webhook-Signature: <hex_signature>" \
   -H "X-Source-ID: <source_id>" \
+  -H "Idempotency-Key: <unique_id>" \
   -d '{"event":"paid"}'
 ```
 
