@@ -11,7 +11,8 @@
     "test:quick": "jest tests/integration/endpoints.test.ts",
     "lint": "eslint . --ext .ts",
     "migrate:dev": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy"
+    "migrate:deploy": "prisma migrate deploy",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "5.12.1",
