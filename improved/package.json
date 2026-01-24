@@ -8,6 +8,7 @@
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "test": "jest",
+    "test:quick": "jest tests/integration/endpoints.test.ts",
     "lint": "eslint . --ext .ts",
     "migrate:dev": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy"

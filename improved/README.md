@@ -68,22 +68,36 @@ npm start
     -   Click **New Source**.
     -   Copy the **Source ID** and **Secret Key**.
 
-2.  **Send a Webhook**:
+3.  **Send a Webhook**:
     -   Endpoint: `POST http://localhost:3000/webhooks`
-    -   Required Headers:
-        -   `X-Webhook-Signature`: HMAC SHA-256 hex digest of the raw body using your Secret Key.
-    -   Optional Headers:
-        -   `X-Source-ID`: Your Source ID (optimizes lookup).
-        -   `Idempotency-Key`: Unique string to prevent duplicate processing.
+    -   **Body Format**: The JSON body MUST contain an `event` field.
+        ```json
+        {
+          "event": "order.created",  // Required: Name of the event type
+          "data": {                  // Optional: Your actual data
+            "id": 123,
+            "amount": 500
+          }
+        }
+        ```
+    -   **Headers**:
+        -   `X-Webhook-Signature`: (Required) HMAC SHA-256 hex digest of the *raw request body*.
+        -   `X-Source-ID`: (Optional) Your Source ID.
+        -   `Idempotency-Key`: (Optional) Unique string (e.g., UUID) to prevent duplicates.
 
     **Example (cURL)**:
     ```bash
-    # Calculate signature for body '{"test":true}' and secret 'whsec_...'
+    # 1. Prepare your payload: '{"event":"test","val":1}'
+    # 2. Get your Secret Key from the Dashboard (e.g., 'whsec_abc123')
+    # 3. Calculate Signature (HMAC SHA-256):
+    #    echo -n '{"event":"test","val":1}' | openssl dgst -sha256 -hmac "whsec_abc123"
+    #    > (outputs hex string, e.g., 8b1a...)
+
     curl -X POST http://localhost:3000/webhooks \
       -H "Content-Type: application/json" \
-      -H "X-Webhook-Signature: <calculated_signature>" \
-      -H "X-Source-ID: <source_id>" \
-      -d '{"test":true}'
+      -H "X-Webhook-Signature: <paste_hex_signature_here>" \
+      -H "X-Source-ID: <paste_source_id_here>" \
+      -d '{"event":"test","val":1}'
     ```
 
 3.  **API Access**:
