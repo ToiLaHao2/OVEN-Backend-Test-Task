@@ -50,6 +50,7 @@ To run the improved service:
 
 ```bash
 cd improved
+cp .env.example .env
 npm install
 npm run dev
 ```
@@ -88,7 +89,6 @@ curl -X POST http://localhost:3000/webhooks \
 curl http://localhost:3000/webhooks
 curl http://localhost:3000/webhooks/:id
 ```
-
 
 ```
 
