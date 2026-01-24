@@ -42,51 +42,87 @@ The project contains two implementations:
 
 * Docker (only if using an external database)
 
-## 5. Quick Start (Recommended)
+## 5. Quick Start (Evaluation)
 
-The improved version is designed to run out-of-the-box with minimal setup.
+The refactored solution is located in the **`improved/`** directory. It is a complete, production-ready implementation.
 
-<pre class="overflow-visible! px-0!" data-start="1805" data-end="1852"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>cd</span><span> improved
+To run the improved service:
+
+```bash
+cd improved
 npm install
 npm run dev
-</span></span></code></div></div></pre>
+```
 
-By default, the service uses a local **SQLite** database and does not require any external dependencies. This allows reviewers to run and evaluate the service immediately.
+Visit **http://localhost:3000** to see the Dashboard.
 
 ## 6. Running the Legacy Service
 
 To observe the behavior and limitations of the original implementation:
 
-<pre class="overflow-visible! px-0!" data-start="2139" data-end="2184"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>cd</span><span> original
+```bash
+cd original
 npm install
 npm start
-</span></span></code></div></div></pre>
+```
 
-The legacy service runs on port `3000` and uses in-memory storage.
+The legacy service runs on port `3000` and uses in-memory storage (data is lost on restart).
 
 ## 7. API Endpoints
 
+### 7.1. Original (Legacy)
+
+The legacy service (`original/`) exposes unsecured endpoints for demonstration:
+
 **Receive a Webhook**
 
-<pre class="overflow-visible! px-0!" data-start="2303" data-end="2329"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>POST /webhooks
-</span></code></div></div></pre>
+```bash
+curl -X POST http://localhost:3000/webhooks \
+  -H "Content-Type: application/json" \
+  -d '{"source":"test","event":"ping","payload":{"foo":"bar"}}'
+```
 
-Example:
+**Retrieve All Webhooks and Retrieve A Webhook by id**
 
-<pre class="overflow-visible! px-0!" data-start="2341" data-end="2502"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-bash"><span><span>curl -X POST http://localhost:3000/webhooks \
-  -H </span><span>"Content-Type: application/json"</span><span> \
-  -d </span><span>'{"source":"test","event":"ping","payload":{"foo":"bar"}}'</span><span>
-</span></span></code></div></div></pre>
+```bash
+curl http://localhost:3000/webhooks
+curl http://localhost:3000/webhooks/:id
+```
 
-**Retrieve All Webhooks**
 
-<pre class="overflow-visible! px-0!" data-start="2531" data-end="2556"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>GET /webhooks
-</span></code></div></div></pre>
+```
 
-**Retrieve a Webhook by ID**
+```
 
-<pre class="overflow-visible! px-0!" data-start="2588" data-end="2617"><div class="contain-inline-size rounded-2xl corner-superellipse/1.1 relative bg-token-sidebar-surface-primary"><div class="sticky top-[calc(--spacing(9)+var(--header-height))] @w-xl/main:top-9"><div class="absolute end-0 bottom-0 flex h-9 items-center pe-2"><div class="bg-token-bg-elevated-secondary text-token-text-secondary flex items-center gap-4 rounded-sm px-2 font-sans text-xs"></div></div></div><div class="overflow-y-auto p-4" dir="ltr"><code class="whitespace-pre! language-http"><span>GET /webhooks/:id
-</span></code></div></div></pre>
+---
+
+### 7.2. Improved (Production Ready)
+
+The improved service (`improved/`) requires authentication and supports metadata:
+
+**Receive a Webhook**
+Requires `X-Webhook-Signature` (HMAC SHA-256 of raw body).
+
+```bash
+# Calculate signature for body '{"event":"paid"}' and secret 'whsec_...'
+# Signature: 8b1a... (Hex digest)
+
+curl -X POST http://localhost:3000/webhooks \
+  -H "Content-Type: application/json" \
+  -H "X-Webhook-Signature: <hex_signature>" \
+  -H "X-Source-ID: <source_id>" \
+  -d '{"event":"paid"}'
+```
+
+**Retrieve Webhooks (JSON API)**
+
+```bash
+# List all
+curl http://localhost:3000/webhooks
+
+# Get details
+curl http://localhost:3000/webhooks/<event_id>
+```
 
 ## 8. Database Strategy
 

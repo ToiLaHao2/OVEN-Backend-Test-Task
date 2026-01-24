@@ -119,6 +119,59 @@ Run the automated test suite to verify functionality:
     npx jest tests/integration/webhook.test.ts
     ```
 
+## Troubleshooting & Common Pitfalls
+
+### 1. "Invalid signature or source not found"
+-   **Check your Minification**: The payload string used to generate the HMAC signature MUST be identical to the payload sent to the server. Even a single extra space or newline will change the hash.
+    -   *Recommendation*: Always minify your JSON (remove all whitespace) before signing and sending.
+-   **Check Headers**: Ensure you are sending the **Hex Digest** of the signature, not the Secret Key itself.
+-   **Duplicate Headers**: Some environments (like Postman) might send duplicate headers. The server is configured to take the first valid header if duplicates are detected.
+
+### 2. Database Connection
+-   If you see connection errors during setup, ensure your database URL in `.env` or the Setup Page is correct.
+-   For local development, `file:./dev.db` (SQLite) is sufficient.
+
+## Comparative Analysis vs Original Design
+
+This solution significantly expands upon the initial `original/main.ts` prototype to meet production-ready requirements.
+
+| Feature | Original (`original/`) | Improved (`improved/`) | Requirement Met |
+| :--- | :--- | :--- | :--- |
+| **Architecture** | Single file (`main.ts`). Logic mixed with routing. | **Layered Architecture** (Controller-Service-Repo). Separation of concerns. | Maintainability, Scalability |
+| **Storage** | In-Memory (lost on restart) or basic File I/O. | **Prisma ORM** (PostgreSQL/SQLite). Persistent, migratable schema. | "Can persist the webhooks" |
+| **Security** | None. Public endpoints. | **HMAC SHA-256 Verification** (`X-Webhook-Signature`). | "Provide security headers verification" |
+| **Multi-Tenancy** | Single source assumed. | **Multi-Source Support** (`X-Source-ID`). Distinct secrets per source. | "Handle concurrency" (Multi-source) |
+| **Reliability** | No deduplication. | **Idempotency Check** (`Idempotency-Key`). | "Handle concurrency" (Deduplication) |
+| **API** | JSON only. | **JSON API + SSR Dashboard**. | "Can Provide Endpoint To Retrieve Webhooks" |
+| **Testing** | None. | **Unit & Integration Tests** (Jest, Supertest). | "Robustness" |
+
+### Detailed Design Decisions
+
+1.  **Why Prisma?**
+    -   Type-safety for database queries.
+    -   Migration management (`migrationService.ts`) allows easy schema evolution.
+    -   Abstracts the underlying DB, allowing easy switch from SQLite (Dev) to Postgres (Prod).
+
+2.  **Why Service Layer?**
+    -   Decouples business logic (e.g., HMAC check, Idempotency) from HTTP transport (Express).
+    -   Makes unit testing `webhookService.ts` easier without mocking Express.
+
+3.  **Why Server-Side Rendering (SSR) for Dashboard?**
+    -   Provides an immediate visual interface for creation/monitoring without needing a separate Frontend SPA project.
+    -   Uses `EJS` for simplicity and standard HTML/CSS.
+
+## Troubleshooting & Common Pitfalls
+
+### 1. "Invalid signature or source not found"
+-   **Check your Minification**: The payload string used to generate the HMAC signature MUST be identical to the payload sent to the server. Even a single extra space or newline will change the hash.
+    -   *Recommendation*: Always minify your JSON (remove all whitespace) before signing and sending.
+-   **Check Headers**: Ensure you are sending the **Hex Digest** of the signature, not the Secret Key itself.
+-   **Duplicate Headers**: Some environments (like Postman) might send duplicate headers. The server is configured to take the first valid header if duplicates are detected.
+
+### 2. Database Connection
+-   If you see connection errors during setup, ensure your database URL in `.env` or the Setup Page is correct.
+-   For local development, `file:./dev.db` (SQLite) is sufficient.
+
 ## Architecture
 
 -   **Framework**: Express.js + TypeScript

@@ -24,8 +24,9 @@ export const sourceService = {
         // 1. Fast Path: Direct lookup by ID
         if (sourceIdHeader) {
             const fastSource = await sourceRepository.findById(sourceIdHeader);
-            if (fastSource && verifySignature(payload, signature, fastSource.secret)) {
-                return fastSource;
+            if (fastSource) {
+                const isValid = verifySignature(payload, signature, fastSource.secret);
+                if (isValid) return fastSource;
             }
         }
 
