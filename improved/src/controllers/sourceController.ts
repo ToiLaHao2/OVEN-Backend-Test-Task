@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { sourceService } from '../services/sourceService';
 
 export const sourceController = {
+    // API to list sources and show to SSR UI
     async list(req: Request, res: Response) {
         try {
             const sources = await sourceService.listSources();
@@ -11,10 +12,12 @@ export const sourceController = {
         }
     },
 
+    // API to show create form and create source
     getCreateForm(req: Request, res: Response) {
         res.render('sources/create', { title: 'New Source', error: null, newSource: null });
     },
 
+    // API to create source and show to SSR UI
     async create(req: Request, res: Response) {
         try {
             const { name } = req.body;

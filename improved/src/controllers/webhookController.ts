@@ -1,7 +1,9 @@
 import { Request, Response } from 'express';
+import { eventService } from '../services/eventService';
 import { webhookService } from '../services/webhookService';
 
 export const webhookController = {
+    // API to receive webhooks from sources
     async receive(req: Request, res: Response) {
         try {
             const { source, event, payload } = req.body;
@@ -30,6 +32,33 @@ export const webhookController = {
         } catch (error) {
             console.error(error);
             res.status(500).json({ error: 'Internal Server Error' });
+        }
+    },
+
+    // API to list webhooks
+    async list(req: Request, res: Response) {
+        try {
+            const page = parseInt(req.query.page as string) || 1;
+            const limit = parseInt(req.query.limit as string) || 10;
+            const sourceId = req.query.sourceId as string || undefined;
+
+            const result = await eventService.listEvents(page, limit, sourceId);
+            res.json(result);
+        } catch (error) {
+            res.status(500).json({ error: 'Error listing webhooks' });
+        }
+    },
+
+    // API to get webhook by id
+    async getById(req: Request, res: Response) {
+        try {
+            const event = await eventService.getEventById(req.params.id);
+            if (!event) {
+                return res.status(404).json({ error: 'Webhook not found' });
+            }
+            res.json(event);
+        } catch (error) {
+            res.status(500).json({ error: 'Error retrieving webhook' });
         }
     }
 };

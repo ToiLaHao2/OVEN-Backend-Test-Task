@@ -3,19 +3,23 @@ import { generateSecret } from '../utils/idGenerator';
 import { verifySignature } from '../utils/hmac';
 
 export const sourceService = {
+    // List sources
     async listSources() {
         return sourceRepository.findAll();
     },
 
+    // Create a new source
     async createSource(name: string) {
         const secret = generateSecret();
         return sourceRepository.create(name, secret);
     },
 
+    // Delete a source
     async deleteSource(id: string) {
         return sourceRepository.delete(id);
     },
 
+    // Authenticate source
     async authenticate(signature: string, payload: string, sourceIdHeader?: string) {
         // 1. Fast Path: Direct lookup by ID
         if (sourceIdHeader) {

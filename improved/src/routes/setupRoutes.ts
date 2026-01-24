@@ -1,3 +1,4 @@
+// Setup routes
 import { Router } from 'express';
 import { setupController } from '../controllers/setupController';
 

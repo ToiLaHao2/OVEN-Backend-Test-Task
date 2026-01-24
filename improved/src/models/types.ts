@@ -1,3 +1,4 @@
+// Types for models
 import { WebhookSource as PWebhookSource, WebhookEvent as PWebhookEvent } from '@prisma/client';
 
 export type WebhookSource = PWebhookSource;

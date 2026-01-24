@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { sourceService } from '../services/sourceService';
 
+// Middleware to authenticate webhook requests
 export const authMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const signature = req.headers['x-webhook-signature'] as string;

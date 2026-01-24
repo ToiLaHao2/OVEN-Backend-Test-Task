@@ -61,6 +61,19 @@ describe('POST /webhooks Integration Flow', () => {
 
         expect(savedEvent).toBeTruthy();
         expect(JSON.parse(savedEvent!.payload as string)).toEqual(payload);
+
+        // Verify retrieval via API (List)
+        const listResponse = await request(app).get('/webhooks');
+        expect(listResponse.status).toBe(200);
+        expect(Array.isArray(listResponse.body.data)).toBe(true);
+        expect(listResponse.body.data.length).toBeGreaterThan(0);
+        expect(listResponse.body.data[0].id).toBe(savedEvent!.id);
+
+        // Verify retrieval via API (Get By ID)
+        const detailResponse = await request(app).get(`/webhooks/${savedEvent!.id}`);
+        expect(detailResponse.status).toBe(200);
+        expect(detailResponse.body.id).toBe(savedEvent!.id);
+        expect(JSON.parse(detailResponse.body.payload)).toEqual(payload);
     });
 
     it('should reject a webhook with invalid signature', async () => {

@@ -3,6 +3,7 @@ import { eventService } from '../services/eventService';
 import { prisma } from '../prisma/client';
 
 export const eventController = {
+    // API to list events and show to SSR UI
     async list(req: Request, res: Response) {
         const page = parseInt(req.query.page as string) || 1;
         const limit = 10;
@@ -26,6 +27,7 @@ export const eventController = {
         }
     },
 
+    // API to show event details and show to SSR UI
     async show(req: Request, res: Response) {
         try {
             const event = await eventService.getEventById(req.params.id);

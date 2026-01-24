@@ -1,3 +1,4 @@
+// Middleware to check if app is ready
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '../prisma/client';
 
@@ -27,6 +28,7 @@ export const appStateMiddleware = async (req: Request, res: Response, next: Next
     }
 };
 
+// Function to mark app as ready
 export const setAppReady = () => {
     isReady = true;
 };

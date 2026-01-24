@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { dashboardController } from '../controllers/dashboardController';
 import { sourceController } from '../controllers/sourceController';
+import { eventController } from '../controllers/eventController';
 
 const router = Router();
 
@@ -11,10 +12,6 @@ router.get('/dashboard', dashboardController.getDashboard);
 router.get('/sources', sourceController.list);
 router.get('/sources/create', sourceController.getCreateForm);
 router.post('/sources', sourceController.create);
-
-import { eventController } from '../controllers/eventController';
-
-// ...
 
 // Events
 router.get('/events', eventController.list);

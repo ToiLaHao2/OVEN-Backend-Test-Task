@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../prisma/client';
 
 export const dashboardController = {
+    // API to show dashboard and show to SSR UI
     async getDashboard(req: Request, res: Response) {
         try {
             const [sourceCount, eventCount] = await Promise.all([

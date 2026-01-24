@@ -1,6 +1,7 @@
 import { exec } from 'child_process';
 import util from 'util';
 import path from 'path';
+import { PrismaClient } from '@prisma/client';
 
 const execAsync = util.promisify(exec);
 
@@ -17,7 +18,7 @@ export class MigrationService {
 
             console.log(`Running migration: ${command}`);
 
-            // FIXED: Point to 'improved' root, not parent
+            // Point to project root
             const projectRoot = path.resolve(__dirname, '../../');
             console.log(`Running migration in: ${projectRoot}`);
 
@@ -40,12 +41,26 @@ export class MigrationService {
      * (e.g. valid connection string, DB server is up)
      */
     async checkConnection(): Promise<boolean> {
+        // Create a temporary client with the CURRENT env var
+        const tempClient = new PrismaClient({
+            datasources: {
+                db: {
+                    url: process.env.DATABASE_URL
+                }
+            }
+        });
+
         try {
-            // We can't import the singleton 'prisma' here yet if the DB url just changed.
-            // Ideally, we'd create a temporary client or use the singleton if it supports reconnection.
-            // For simplicity in this phase, we'll assume if migration works, connection works.
+            await tempClient.$connect();
+            await tempClient.$disconnect();
             return true;
         } catch (err) {
+            console.error('Database connection check failed:', err);
+            // Ensure we try to disconnect even if connect failed (though often it won't connect)
+            // Using finally block or just ignoring error on disconnect is safer usually,
+            // but here we just return false.
+            // Attempt clean disconnect just in case:
+            try { await tempClient.$disconnect(); } catch (e) { }
             return false;
         }
     }

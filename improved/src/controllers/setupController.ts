@@ -7,6 +7,7 @@ import path from 'path';
 const migrationService = new MigrationService();
 
 export const setupController = {
+    // API to show setup page and show to SSR UI
     getSetupPage: (req: Request, res: Response) => {
         res.render('setup', {
             error: null,
@@ -14,6 +15,7 @@ export const setupController = {
         });
     },
 
+    // API to initialize database and show to SSR UI
     initializeDb: async (req: Request, res: Response) => {
         const { dbUrl, dbType } = req.body;
 

@@ -1,6 +1,7 @@
 import { webhookRepository } from '../repositories/webhookRepository';
 
 export const webhookService = {
+    // Process webhook
     async processWebhook(event: string, payload: any, headers: any, sourceId?: string) {
         const idempotencyKey = headers['idempotency-key'] || headers['x-idempotency-key'];
 

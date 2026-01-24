@@ -1,6 +1,7 @@
 import { webhookRepository } from '../repositories/webhookRepository';
 
 export const eventService = {
+    // List events
     async listEvents(page: number, limit: number, sourceId?: string) {
         const skip = (page - 1) * limit;
 
@@ -26,6 +27,7 @@ export const eventService = {
         };
     },
 
+    // Get event by ID
     async getEventById(id: string) {
         return webhookRepository.findById(id);
     }
