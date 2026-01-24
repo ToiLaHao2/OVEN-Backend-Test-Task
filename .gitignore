@@ -25,3 +25,4 @@ lerna-debug.log*
 
 # Database
 improved/prisma/dev.db
+improved/prisma/dev.db-journal
